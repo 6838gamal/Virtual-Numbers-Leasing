@@ -40,7 +40,6 @@
     }
     .hud-chip:active { transform:translateY(0); }
 
-    /* 🔹 الأيقونة: مربع أكبر + SVG واضح + توهج */
     .hud-chip .ico {
       width:30px; height:30px;
       display:inline-flex; align-items:center; justify-content:center;
@@ -63,7 +62,6 @@
       display:block;
     }
 
-    /* ألوان مخصصة لكل زر */
     .hud-chip.whatsapp .ico { background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.35); color:#34d399; }
     .hud-chip.whatsapp:hover { border-color:#34d399; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
     .hud-chip.whatsapp:hover .ico { box-shadow:0 0 12px rgba(16,185,129,0.5); }
@@ -79,7 +77,6 @@
     .hud-chip.verify:hover { border-color:#fbbf24; box-shadow:0 4px 14px rgba(245,158,11,0.25); }
     .hud-chip.verify:hover .ico { box-shadow:0 0 12px rgba(245,158,11,0.5); }
 
-    /* إخفاء النص على الجوال مع بقاء الأيقونة واضحة */
     @media (max-width: 640px) {
       .hud-chip { padding:6px; gap:0; border-radius:11px; }
       .hud-chip .ico { width:34px; height:34px; }
@@ -127,7 +124,6 @@
 
     .hidden { display:none !important; }
 
-    /* ✨ حاوية قابلة للتمرير (ارتفاع ~6 عناصر) */
     .scroll-grid {
       max-height: 340px;
       overflow-y: auto;
@@ -143,11 +139,114 @@
       background: #cbd5e1; border-radius: 3px;
     }
     .scroll-grid::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ✨ تصميم شريط الوقت المتبقي */
+    .sms-timer-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .sms-timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sms-timer-head .label { color: #64748b; }
+    .sms-timer-head .time {
+      color: #2563eb;
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+    .sms-timer-bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .sms-timer-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 999px;
+      transition: width 1s linear;
+      width: 100%;
+    }
+    .sms-timer-bar.warning {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    .sms-timer-bar.danger {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+      animation: pulseBar 1s infinite;
+    }
+    @keyframes pulseBar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* ✨ بطاقة عرض الكود المستلم */
+    .sms-code-display {
+      background: #f0f9ff;
+      border: 2px dashed #38bdf8;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: popIn .3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .sms-code-display .code-text {
+      font-family: 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0369a1;
+      letter-spacing: 4px;
+      direction: ltr;
+      flex: 1;
+      text-align: center;
+      word-break: break-all;
+    }
+    .sms-code-display .copy-btn {
+      background: #38bdf8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .sms-code-display .copy-btn:hover { background: #0ea5e9; }
+    .sms-code-display .copy-btn:active { transform: scale(0.96); }
+    .sms-code-display .copy-btn.with-country {
+      background: #10b981;
+    }
+    .sms-code-display .copy-btn.with-country:hover {
+      background: #059669;
+    }
   </style>
 </head>
 <body>
 
-  <!-- ═══════════════ HUD TOP (4 أزرار) ═══════════════ -->
+  <!-- ═══════════════ HUD TOP ═══════════════ -->
   <div class="hud-top">
     <div class="max-w-5xl mx-auto flex items-center gap-2 flex-wrap">
 
@@ -466,7 +565,7 @@
 
   <!-- ═══════════════ MODALS ═══════════════ -->
 
-  <!-- ✨ Verify Code Modal — حقل الكود فقط -->
+  <!-- ✨ Verify Code Modal -->
   <div id="verifyCodeModal" class="modal-overlay" onclick="if(event.target===this) closeModal('verifyCodeModal')">
     <div class="modal-box p-5">
       <div class="flex items-center justify-between mb-4">
@@ -488,6 +587,95 @@
           🔍 تحقق
         </button>
         <div id="verifyResult" class="hidden p-3 rounded-lg text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✨ SMS Code Modal -->
+  <div id="smsCodeModal" class="modal-overlay" onclick="if(event.target===this) closeModal('smsCodeModal')">
+    <div class="modal-box p-5" style="max-width: 420px;">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-black text-base">📩 الرسائل المستلمة (SMS)</h3>
+        <button onclick="closeModal('smsCodeModal')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+      </div>
+
+      <!-- الرقم الحالي -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs text-slate-500 font-bold">الرقم الحالي</label>
+        </div>
+        <div class="relative">
+          <input type="text" id="displayPhoneNumber" readonly
+                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-center font-mono text-lg font-bold text-slate-800 pr-10"
+                 value="—">
+          <button type="button" onclick="copyPhoneFromSmsModal()"
+                  class="absolute left-2 top-1/2 -translate-y-1/2 text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ✨ شريط الوقت المتبقي -->
+      <div class="sms-timer-wrap" id="smsTimerWrap">
+        <div class="sms-timer-head">
+          <span class="label">⏳ الوقت المتبقي</span>
+          <span class="time" id="smsTimerText">20:00</span>
+        </div>
+        <div class="sms-timer-bar-bg">
+          <div class="sms-timer-bar" id="smsTimerBar"></div>
+        </div>
+      </div>
+
+      <!-- ✨ حاوية الأكواد المستلمة -->
+      <div id="smsCodesContainer" class="mb-3"></div>
+
+      <!-- حالة الانتظار -->
+      <div id="smsWaitingState" class="text-center py-6">
+        <div class="inline-flex items-center gap-2 text-sm text-slate-500">
+          <svg class="animate-spin w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          في انتظار وصول الكود...
+        </div>
+      </div>
+
+      <!-- حالة مكتملة -->
+      <div id="smsCompletedState" class="hidden text-center py-4">
+        <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl px-4 py-3 text-sm font-bold">
+          ✅ تم استلام الكود — الرقم مكتمل
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2">لا يمكن الإلغاء أو الاسترجاع بعد استلام الكود</p>
+      </div>
+
+      <!-- أزرار التحكم -->
+      <div id="smsActionButtons" class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="banCurrentNumber()"
+                class="border-2 border-orange-400 text-orange-600 font-bold py-2.5 rounded-xl text-sm hover:bg-orange-50 transition-colors">
+          🚫 حظر الرقم
+        </button>
+        <button type="button" onclick="cancelCurrentNumber()"
+                class="border-2 border-red-400 text-red-600 font-bold py-2.5 rounded-xl text-sm hover:bg-red-50 transition-colors">
+          ❌ إلغاء
+        </button>
+      </div>
+
+      <!-- زر تغيير الرقم -->
+      <div id="smsChangeNumberBtn" class="hidden mt-4">
+        <button type="button" onclick="changeCurrentNumber()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+          🔄 تغيير الرقم
+        </button>
+      </div>
+
+      <!-- زر إغلاق بعد اكتمال الكود -->
+      <div id="smsCloseBtn" class="hidden mt-4">
+        <button type="button" onclick="closeModal('smsCodeModal')"
+                class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-sm transition-colors">
+          إغلاق
+        </button>
       </div>
     </div>
   </div>
@@ -588,11 +776,13 @@
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
     document.body.style.overflow = '';
+    if (id === 'smsCodeModal') cleanupSmsModal();
   }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
       document.body.style.overflow = '';
+      cleanupSmsModal();
     }
   });
 
@@ -689,7 +879,7 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ Verify Code — حقل الكود فقط
+  // Verify Code
   // ══════════════════════════════════════════════════════════
   async function doVerifyCode() {
     const code = (document.getElementById('verifyCodeInput').value || '').trim().toUpperCase();
@@ -710,7 +900,7 @@
       const r = await fetch('/api/v1/vouchers/check', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ code }),   // ← فقط الكود
+        body: JSON.stringify({ code }),
       });
       const d = await r.json();
 
@@ -890,7 +1080,7 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ البحث (تطبيع النص)
+  // Search
   // ══════════════════════════════════════════════════════════
   function _norm(s) {
     return String(s || '')
@@ -958,7 +1148,7 @@
     buttons.forEach(b => {
       const name = _norm(b.querySelector('.text-xs.font-bold')?.textContent || '');
       const id = _norm(b.dataset.id || '');
-      const isMatch = name.includes(id ? q : q) || id.includes(q);
+      const isMatch = name.includes(q) || id.includes(q);
       b.classList.toggle('hidden', !isMatch);
       if (isMatch) matched++;
     });
@@ -970,7 +1160,7 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ checkOrderVoucher — يرسل الزوج إن كان مختاراً، وإلا الكود فقط
+  // Voucher check
   // ══════════════════════════════════════════════════════════
   async function checkOrderVoucher() {
     const code = (document.getElementById('orderVoucherCode')?.value || '').trim().toUpperCase();
@@ -1051,6 +1241,10 @@
       const d = await r.json();
       if (r.ok) {
         CURRENT_ORDER = d;
+        // احتياط: إذا لم يُرجع الخادم كود الدولة، خذه من الدولة المختارة
+        if (!CURRENT_ORDER.country_prefix && !CURRENT_ORDER.country_code && selectedCountry) {
+          CURRENT_ORDER.country_prefix = selectedCountry.code;
+        }
         showPurchaseResult(d);
         btn.disabled = false; btn.innerHTML = original;
       } else {
@@ -1135,6 +1329,7 @@
     document.getElementById('pr-actions').classList.add('hidden');
     document.getElementById('pr-kept').classList.remove('hidden');
     if (window._waitTimer) { clearInterval(window._waitTimer); window._waitTimer = null; }
+    openSmsModal(CURRENT_ORDER ? CURRENT_ORDER.phone : '');
   }
 
   function chooseAnotherNumber() {
@@ -1158,6 +1353,266 @@
   function onClosePurchaseResult() {
     if (window._waitTimer) { clearInterval(window._waitTimer); window._waitTimer = null; }
     closeModal('purchaseResultModal');
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // SMS Modal — النظام الكامل
+  // ══════════════════════════════════════════════════════════
+  let smsTimerInterval = null;
+  let smsSecondsLeft = 1200; // 20 دقيقة
+  let smsCodeReceived = false;
+  let smsReceivedCodes = [];
+  let smsPollingInterval = null;
+
+  function openSmsModal(phone) {
+    smsCodeReceived = false;
+    smsReceivedCodes = [];
+    smsSecondsLeft = 1200;
+
+    document.getElementById('displayPhoneNumber').value = phone || '—';
+    document.getElementById('smsCodesContainer').innerHTML = '';
+    document.getElementById('smsWaitingState').classList.remove('hidden');
+    document.getElementById('smsCompletedState').classList.add('hidden');
+    document.getElementById('smsCompletedState').innerHTML = `
+      <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl px-4 py-3 text-sm font-bold">
+        ✅ تم استلام الكود — الرقم مكتمل
+      </div>
+      <p class="text-[11px] text-slate-400 mt-2">لا يمكن الإلغاء أو الاسترجاع بعد استلام الكود</p>
+    `;
+    document.getElementById('smsActionButtons').classList.remove('hidden');
+    document.getElementById('smsChangeNumberBtn').classList.add('hidden');
+    document.getElementById('smsCloseBtn').classList.add('hidden');
+    document.getElementById('smsTimerWrap').classList.remove('hidden');
+
+    updateSmsTimerDisplay();
+    if (smsTimerInterval) clearInterval(smsTimerInterval);
+    smsTimerInterval = setInterval(() => {
+      smsSecondsLeft--;
+      updateSmsTimerDisplay();
+      if (smsSecondsLeft <= 0) {
+        clearInterval(smsTimerInterval);
+        smsTimerInterval = null;
+        onSmsTimeout();
+      }
+    }, 1000);
+
+    startSmsPolling();
+    openModal('smsCodeModal');
+  }
+
+  function updateSmsTimerDisplay() {
+    const m = Math.floor(Math.max(0, smsSecondsLeft) / 60);
+    const s = Math.max(0, smsSecondsLeft) % 60;
+    const txt = document.getElementById('smsTimerText');
+    const bar = document.getElementById('smsTimerBar');
+    if (txt) txt.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (bar) {
+      const percent = (Math.max(0, smsSecondsLeft) / 1200) * 100;
+      bar.style.width = `${percent}%`;
+      bar.classList.remove('warning', 'danger');
+      if (percent <= 20) bar.classList.add('danger');
+      else if (percent <= 50) bar.classList.add('warning');
+    }
+  }
+
+  function onSmsTimeout() {
+    if (!smsCodeReceived) {
+      document.getElementById('smsWaitingState').classList.add('hidden');
+      const container = document.getElementById('smsCodesContainer');
+      container.innerHTML = `
+        <div class="text-center py-4">
+          <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 rounded-xl px-4 py-3 text-sm font-bold">
+            ⏰ انتهى وقت الانتظار
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">لم يصل الكود خلال 20 دقيقة</p>
+        </div>
+      `;
+      document.getElementById('smsActionButtons').classList.add('hidden');
+      document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+    }
+  }
+
+  // محاكاة استلام الأكواد — استبدلها باستدعاء API حقيقي
+  function startSmsPolling() {
+    if (smsPollingInterval) clearInterval(smsPollingInterval);
+    let pollCount = 0;
+    smsPollingInterval = setInterval(async () => {
+      pollCount++;
+      // ✨ استبدل هذا الجزء باستدعاء API حقيقي:
+      // const r = await fetch(`/api/v1/orders/${CURRENT_ORDER.id}/sms`);
+      // const d = await r.json();
+      // if (d.codes && d.codes.length > smsReceivedCodes.length) {
+      //   d.codes.forEach(c => addSmsCode(c));
+      // }
+
+      // محاكاة للتجربة فقط:
+      if (pollCount === 1) {
+        addSmsCode('1234');
+      } else if (pollCount === 2 && Math.random() > 0.5) {
+        addSmsCode('567890');
+      } else if (pollCount === 3 && Math.random() > 0.7) {
+        addSmsCode('ABCD');
+      }
+
+      if (smsReceivedCodes.length >= 3) {
+        clearInterval(smsPollingInterval);
+        smsPollingInterval = null;
+      }
+    }, 8000);
+  }
+
+  function addSmsCode(code) {
+    smsCodeReceived = true;
+    smsReceivedCodes.push(code);
+
+    document.getElementById('smsWaitingState').classList.add('hidden');
+    document.getElementById('smsCompletedState').classList.remove('hidden');
+
+    // إخفاء أزرار البان/الإلغاء — الرقم أصبح مكتملاً
+    document.getElementById('smsActionButtons').classList.add('hidden');
+    document.getElementById('smsChangeNumberBtn').classList.add('hidden');
+    document.getElementById('smsCloseBtn').classList.remove('hidden');
+
+    // إضافة الكود إلى الحاوية مع زرّي النسخ
+    const container = document.getElementById('smsCodesContainer');
+    const codeEl = document.createElement('div');
+    codeEl.className = 'sms-code-display';
+    codeEl.innerHTML = `
+      <div class="code-text">${code}</div>
+      <div class="flex flex-col gap-1 shrink-0">
+        <button type="button" class="copy-btn" onclick="copySmsCode('${code}', false)" title="نسخ الكود فقط">
+          📋 نسخ
+        </button>
+        <button type="button" class="copy-btn with-country" onclick="copySmsCode('${code}', true)" title="نسخ الكود مع كود الدولة">
+          🌍 مع الدولة
+        </button>
+      </div>
+    `;
+    container.appendChild(codeEl);
+  }
+
+  // ✨ نسخ الكود — مع أو بدون كود الدولة
+  function copySmsCode(code, withCountryCode) {
+    let text = code;
+    if (withCountryCode) {
+      let prefix = '';
+      if (CURRENT_ORDER) {
+        prefix = CURRENT_ORDER.country_prefix || CURRENT_ORDER.country_code || '';
+      }
+      if (!prefix && selectedCountry) {
+        prefix = selectedCountry.code || selectedCountry.slug || '';
+      }
+      prefix = String(prefix).replace(/^\+/, '');
+      text = prefix ? '+' + prefix + code : code;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      showAlert('📋 تم نسخ الكود' + (withCountryCode ? ' مع كود الدولة' : ''), 'success');
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try {
+        document.execCommand('copy');
+        showAlert('📋 تم النسخ' + (withCountryCode ? ' مع كود الدولة' : ''), 'success');
+      }
+      catch(_) { showAlert('تعذّر النسخ', 'error'); }
+      ta.remove();
+    });
+  }
+
+  function copyPhoneFromSmsModal() {
+    const phone = document.getElementById('displayPhoneNumber').value;
+    if (!phone || phone === '—') return;
+    navigator.clipboard.writeText(phone).then(() => {
+      showAlert('📋 تم نسخ الرقم', 'success');
+    }).catch(() => {
+      showAlert('تعذّر النسخ', 'error');
+    });
+  }
+
+  // ✨ حظر الرقم (بان)
+  async function banCurrentNumber() {
+    if (smsCodeReceived) return;
+    if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
+
+    if (CURRENT_ORDER && CURRENT_ORDER.id) {
+      try { await fetch(`/api/v1/orders/${CURRENT_ORDER.id}/ban`, { method: 'POST' }); }
+      catch(e) { /* تجاهل */ }
+    }
+
+    document.getElementById('smsActionButtons').classList.add('hidden');
+    document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+    document.getElementById('smsCompletedState').classList.remove('hidden');
+    document.getElementById('smsCompletedState').innerHTML = `
+      <div class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-bold">
+        🚫 تم حظر الرقم — العداد متوقف
+      </div>
+    `;
+    showAlert('🚫 تم حظر الرقم', 'info');
+  }
+
+  // ✨ إلغاء الرقم
+  async function cancelCurrentNumber() {
+    if (smsCodeReceived) return;
+    if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
+
+    if (CURRENT_ORDER && CURRENT_ORDER.id) {
+      try { await fetch(`/api/v1/orders/${CURRENT_ORDER.id}/cancel`, { method: 'POST' }); }
+      catch(e) { /* تجاهل */ }
+    }
+
+    document.getElementById('smsActionButtons').classList.add('hidden');
+    document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+    document.getElementById('smsCompletedState').classList.remove('hidden');
+    document.getElementById('smsCompletedState').innerHTML = `
+      <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 rounded-xl px-4 py-3 text-sm font-bold">
+        ❌ تم إلغاء الرقم — العداد متوقف
+      </div>
+      <p class="text-[11px] text-slate-400 mt-2">سيتم استرجاع المبلغ</p>
+    `;
+    showAlert('❌ تم إلغاء الرقم', 'info');
+  }
+
+  // ✨ تغيير الرقم — بنفس الدولة والخدمة
+  async function changeCurrentNumber() {
+    if (!selectedCountry || !selectedService) {
+      showAlert('اختر الدولة والخدمة أولاً', 'error');
+      return;
+    }
+
+    showAlert('⏳ جارٍ طلب رقم جديد...', 'info');
+
+    try {
+      const body = {
+        country: selectedCountry.slug,
+        service: selectedService.id,
+      };
+      const r = await fetch('/api/v1/orders', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        CURRENT_ORDER = d;
+        if (!CURRENT_ORDER.country_prefix && !CURRENT_ORDER.country_code && selectedCountry) {
+          CURRENT_ORDER.country_prefix = selectedCountry.code;
+        }
+        closeModal('smsCodeModal');
+        setTimeout(() => openSmsModal(d.phone || '—'), 300);
+        showAlert('✅ تم تغيير الرقم', 'success');
+      } else {
+        showAlert('❌ ' + (d.detail || 'فشل تغيير الرقم'), 'error');
+      }
+    } catch(e) {
+      showAlert('❌ خطأ في الاتصال', 'error');
+    }
+  }
+
+  // تنظيف عند إغلاق النافذة
+  function cleanupSmsModal() {
+    if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
+    if (smsPollingInterval) { clearInterval(smsPollingInterval); smsPollingInterval = null; }
   }
 
   // ══════════════════════════════════════════════════════════
