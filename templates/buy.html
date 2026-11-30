@@ -40,7 +40,6 @@
     }
     .hud-chip:active { transform:translateY(0); }
 
-    /* 🔹 الأيقونة: مربع أكبر + SVG واضح + توهج */
     .hud-chip .ico {
       width:30px; height:30px;
       display:inline-flex; align-items:center; justify-content:center;
@@ -63,7 +62,6 @@
       display:block;
     }
 
-    /* ألوان مخصصة لكل زر */
     .hud-chip.whatsapp .ico { background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.35); color:#34d399; }
     .hud-chip.whatsapp:hover { border-color:#34d399; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
     .hud-chip.whatsapp:hover .ico { box-shadow:0 0 12px rgba(16,185,129,0.5); }
@@ -79,7 +77,6 @@
     .hud-chip.verify:hover { border-color:#fbbf24; box-shadow:0 4px 14px rgba(245,158,11,0.25); }
     .hud-chip.verify:hover .ico { box-shadow:0 0 12px rgba(245,158,11,0.5); }
 
-    /* إخفاء النص على الجوال مع بقاء الأيقونة واضحة */
     @media (max-width: 640px) {
       .hud-chip { padding:6px; gap:0; border-radius:11px; }
       .hud-chip .ico { width:34px; height:34px; }
@@ -128,7 +125,6 @@
 
     .hidden { display:none !important; }
 
-    /* ✨ حاوية قابلة للتمرير (ارتفاع ~6 عناصر) */
     .scroll-grid {
       max-height: 340px;
       overflow-y: auto;
@@ -215,6 +211,7 @@
       .hud-chip .hud-label { font-size:10px; }
       .rival-nav { gap:4px; }
     }
+
     /* ✨ تصميم شريط الوقت المتبقي */
     .sms-timer-wrap {
       background: #f8fafc;
@@ -345,7 +342,7 @@
 </head>
 <body>
 
-  <!-- ═══════════════ HUD TOP (4 أزرار) ═══════════════ -->
+  <!-- ═══════════════ HUD TOP ═══════════════ -->
   <div class="hud-top">
     <div class="max-w-5xl mx-auto rival-nav">
 
@@ -378,7 +375,7 @@
         </span>
         <span class="hud-label">شراء كود</span>
       </a>
-<!-- 🔍 تحقق -->
+      <!-- 🔍 تحقق -->
       <button type="button" onclick="openModal('verifyCodeModal')"
               class="hud-chip verify"
               aria-label="التحقق من الأكواد" title="التحقق من الأكواد">
@@ -571,8 +568,6 @@
             <div id="country-no-results" class="hidden text-center text-xs text-slate-400 py-4">
               لا توجد دولة مطابقة لبحثك
             </div>
-
-
           </div>
 
           {# ══ الخطوة 3: التأكيد ══ #}
@@ -646,7 +641,7 @@
 
   <!-- ═══════════════ MODALS ═══════════════ -->
 
-  <!-- ✨ Verify Code Modal — حقل الكود فقط -->
+  <!-- ✨ Verify Code Modal -->
   <div id="verifyCodeModal" class="modal-overlay" onclick="if(event.target===this) closeModal('verifyCodeModal')">
     <div class="modal-box p-5">
       <div class="flex items-center justify-between mb-4">
@@ -970,7 +965,7 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ Verify Code — حقل الكود فقط
+  // Verify Code
   // ══════════════════════════════════════════════════════════
   async function doVerifyCode() {
     const code = (document.getElementById('verifyCodeInput').value || '').trim().toUpperCase();
@@ -991,7 +986,7 @@
       const r = await fetch('/api/v1/vouchers/check', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ code }),   // ← فقط الكود
+        body: JSON.stringify({ code }),
       });
       const d = await r.json();
 
@@ -1084,7 +1079,6 @@
       if (catalog) catalog.hidden = false;
       const popular = document.getElementById('popular-section');
       if (popular) popular.hidden = false;
-      // Limit both pickers and the popular shortcuts to pairs allowed by this code.
       let allowedCountryIndex = 0;
       document.querySelectorAll('.country-btn').forEach(b => {
         const c = COUNTRIES.find(x => x.slug === b.dataset.slug);
@@ -1116,7 +1110,6 @@
   // ══════════════════════════════════════════════════════════
   // Country / Service selection
   // ══════════════════════════════════════════════════════════
-  // أنشئ قائمة البرامج من جميع الدول، ولا تربط عرضها باختيار دولة مسبقًا.
   const ALL_SERVICES = (() => {
     const map = new Map();
     COUNTRIES.forEach(country => (country.services || []).forEach(svc => {
@@ -1285,7 +1278,7 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ البحث (تطبيع النص)
+  // Search
   // ══════════════════════════════════════════════════════════
   function _norm(s) {
     return String(s || '')
@@ -1349,7 +1342,7 @@
     buttons.forEach(b => {
       const name = _norm(b.querySelector('.text-xs.font-bold')?.textContent || '');
       const id = _norm(b.dataset.id || '');
-      const isMatch = name.includes(id ? q : q) || id.includes(q);
+      const isMatch = name.includes(q) || id.includes(q);
       b.classList.toggle('hidden', !isMatch);
       if (isMatch) matched++;
     });
@@ -1361,64 +1354,10 @@
   }
 
   // ══════════════════════════════════════════════════════════
-  // ✨ checkOrderVoucher — يرسل الزوج إن كان مختاراً، وإلا الكود فقط
-  // ══════════════════════════════════════════════════════════
-  async function checkOrderVoucher() {
-    const code = (document.getElementById('orderVoucherCode')?.value || '').trim().toUpperCase();
-    const msg = document.getElementById('orderVoucherMsg');
-
-    if (!code) {
-      msg.textContent = '⚠️ أدخل الكود أولاً';
-      msg.className = 'text-[11px] text-amber-700 mt-1.5';
-      return;
-    }
-
-    msg.textContent = '⏳ جارٍ التحقق...';
-    msg.className = 'text-[11px] text-slate-600 mt-1.5';
-
-    const body = { code };
-    if (selectedCountry && selectedService) {
-      body.country = selectedCountry.slug;
-      body.service = selectedService.id;
-    }
-
-    try {
-      const r = await fetch('/api/v1/vouchers/check', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(body),
-      });
-      const d = await r.json();
-      if (r.ok) {
-        const pairsCount = (d.allowed_pairs || []).length;
-        if (pairsCount === 0) {
-          msg.innerHTML = `✅ الكود صالح! القيمة: $${Number(d.value).toFixed(2)} — بدون قيود`;
-        } else if (pairsCount === 1) {
-          const p = d.allowed_pairs[0];
-          msg.innerHTML = `✅ الكود صالح! القيمة: $${Number(d.value).toFixed(2)} — يصلح لـ <b>${p.country}/${p.service}</b>`;
-        } else {
-          msg.innerHTML = `✅ الكود صالح! القيمة: $${Number(d.value).toFixed(2)} — يصلح لـ ${pairsCount} زوج`;
-        }
-        msg.className = 'text-[11px] text-emerald-700 mt-1.5 font-bold';
-      } else {
-        msg.innerHTML = '❌ ' + (d.detail || 'غير صالح');
-        msg.className = 'text-[11px] text-red-700 mt-1.5 font-bold';
-      }
-    } catch (e) {
-      msg.textContent = '❌ خطأ في الاتصال';
-      msg.className = 'text-[11px] text-red-700 mt-1.5';
-    }
-  }
-
-  // ══════════════════════════════════════════════════════════
   // Purchase flow
   // ══════════════════════════════════════════════════════════
   async function confirmPurchase() {
     if (!verifiedVoucher || !selectedCountry || !selectedService || !voucherAllowsPair(selectedCountry,selectedService.id)) { showAlert('تحقق من الكود واختر أحد الخيارات المسموحة', 'error'); return; }
-    if (!selectedCountry || !selectedService) {
-      showAlert('اختر الدولة والخدمة أولاً', 'error');
-      return;
-    }
 
     const voucherCode = verifiedVoucher.code;
 
@@ -1442,9 +1381,9 @@
       });
       const d = await r.json();
       if (r.ok) {
-        CURRENT_ORDER = d;
-        try { sessionStorage.setItem('ramzon_active_order', JSON.stringify(d)); } catch (_) {}
-        showPurchaseResult(d);
+        CURRENT_ORDER = { ...d, voucher_code: d.paid_by_voucher || voucherCode };
+        try { sessionStorage.setItem('ramzon_active_order', JSON.stringify(CURRENT_ORDER)); } catch (_) {}
+        showPurchaseResult(CURRENT_ORDER);
         btn.disabled = false; btn.innerHTML = original;
       } else {
         showAlert('❌ ' + (d.detail || 'فشل الشراء'), 'error');
@@ -1547,9 +1486,9 @@
     if (ss) { ss.value = ''; filterServices(''); }
 
     const vc = document.getElementById('orderVoucherCode');
-    if (vc) vc.value = '';
+    if (vc) vc.value = verifiedVoucher?.code || '';
     const vm = document.getElementById('orderVoucherMsg');
-    if (vm) { vm.textContent = ''; vm.className = 'text-[11px] text-amber-800 mt-1.5'; }
+    if (vm) { vm.textContent = verifiedVoucher ? 'يمكنك اختيار خدمة أو دولة أخرى بنفس الكود.' : ''; vm.className = 'text-[11px] text-amber-800 mt-1.5'; }
     scrollToBuy();
   }
 
@@ -1558,6 +1497,7 @@
     closeModal('purchaseResultModal');
   }
 
+  // ══════════════════════════════════════════════════════════
   // SMS Modal — النظام الكامل
   // ══════════════════════════════════════════════════════════
   let smsTimerInterval = null;
@@ -1567,8 +1507,9 @@
   let smsCodeReceived = false;
   let smsReceivedCodes = [];
   let smsPollingInterval = null;
+  let smsPollingBusy = false;
+  let smsApiUnavailableNotified = false;
 
-  // حالة دليل النسخ محلية للنافذة، ولا تُعلن وصول SMS إلا بعد بيانات فعلية من الخادم.
   function ramzonUpdateCopyGuide(code = '') {
     const guide = document.getElementById('ramzonCopyGuide');
     const icon = document.getElementById('ramzonGuideIcon');
@@ -1623,7 +1564,6 @@
     document.getElementById('smsTimerWrap').classList.remove('hidden');
 
     updateSmsTimerDisplay();
-    if (smsTimerInterval) clearInterval(smsTimerInterval);
     smsTimerInterval = setInterval(() => {
       smsSecondsLeft = Math.max(0, Math.ceil((smsDeadline - Date.now()) / 1000));
       updateSmsTimerDisplay();
@@ -1662,7 +1602,7 @@
           <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 rounded-xl px-4 py-3 text-sm font-bold">
             ⏰ انتهى وقت الانتظار
           </div>
-          <p class="text-[11px] text-slate-400 mt-2">انتهت مدة الرقم لدى المورد. قد يلزم انتظار تسوية الطلب قبل إعادة استخدام الكود.</p>
+          <p class="text-[11px] text-slate-400 mt-2">انتهت مدة الرقم لدى المورد. يمكنك استبدال الرقم لطلب رقم جديد.</p>
         </div>
       `;
       document.getElementById('smsActionButtons').classList.add('hidden');
@@ -1670,10 +1610,6 @@
     }
   }
 
-  // Query the application's authenticated backend only. Never fabricate received SMS.
-  // Authenticated supplier status endpoint; no synthetic SMS is generated.
-  let smsPollingBusy = false;
-  let smsApiUnavailableNotified = false;
   async function fetchSmsStatus() {
     if (smsPollingBusy || !CURRENT_ORDER?.id) return;
     smsPollingBusy = true;
@@ -1691,26 +1627,40 @@
         return;
       }
       const data = await response.json();
-      // Accept a structured list returned by the server, not synthetic values.
       const items = Array.isArray(data.codes) ? data.codes :
                     Array.isArray(data.sms) ? data.sms : [];
       for (const entry of items) {
         const value = typeof entry === 'string' ? entry : (entry?.code || entry?.sms_code || '');
         if (value) addSmsCode(String(value), typeof entry === 'object' ? entry.text : '');
       }
-      if (data.voucher_status === 'retry' || ['CANCELED', 'CANCELLED', 'REFUNDED'].includes(data.status)) {
+      if (data.status === 'BANNED') {
+        cleanupSmsModal();
+        try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
+        document.getElementById('smsWaitingState').classList.add('hidden');
+        document.getElementById('smsActionButtons').classList.add('hidden');
+        document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+        document.getElementById('smsCompletedState').classList.remove('hidden');
+        document.getElementById('smsCompletedState').innerHTML = `
+          <div class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-bold">
+            🚫 الرقم محظور
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">يمكنك الضغط على استبدال الرقم لطلب رقم جديد من نفس الدولة والخدمة.</p>
+        `;
+      } else if (data.voucher_status === 'retry' || ['CANCELED', 'CANCELLED', 'REFUNDED'].includes(data.status)) {
         cleanupSmsModal();
         try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
         const waiting = document.getElementById('smsWaitingState');
-        if (waiting) { waiting.classList.remove('hidden'); waiting.textContent = 'لم تصل رسالة SMS، ويمكنك محاولة استخدام الكود مجددًا بعد تأكيد الإلغاء.'; }
+        if (waiting) { waiting.classList.remove('hidden'); waiting.textContent = 'لم تصل رسالة SMS، ويمكنك استبدال الرقم أو إعادة المحاولة.'; }
         document.getElementById('smsActionButtons').classList.add('hidden');
+        document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
       }
     } catch (error) {
-      // Connectivity errors are transient; polling can retry.
+      // Transient connectivity errors will retry on next poll.
     } finally {
       smsPollingBusy = false;
     }
   }
+
   function startSmsPolling() {
     if (smsPollingInterval) clearInterval(smsPollingInterval);
     fetchSmsStatus();
@@ -1727,12 +1677,10 @@
     document.getElementById('smsWaitingState').classList.add('hidden');
     document.getElementById('smsCompletedState').classList.remove('hidden');
 
-    // إخفاء أزرار البان/الإلغاء — الرقم أصبح مكتملاً
     document.getElementById('smsActionButtons').classList.add('hidden');
     document.getElementById('smsChangeNumberBtn').classList.add('hidden');
     document.getElementById('smsCloseBtn').classList.remove('hidden');
 
-    // Render verified backend data as text, not executable HTML.
     const container = document.getElementById('smsCodesContainer');
     const codeEl = document.createElement('div');
     codeEl.className = 'sms-code-display';
@@ -1757,7 +1705,6 @@
     }
   }
 
-  // ✨ نسخ الكود — مع أو بدون كود الدولة
   function copySmsCode(code, withCountryCode) {
     let text = code;
     if (withCountryCode) {
@@ -1765,7 +1712,6 @@
       if (CURRENT_ORDER) {
         prefix = CURRENT_ORDER.country_prefix || CURRENT_ORDER.country_code || '';
       }
-      // ISO country identifiers are not telephone dialing prefixes.
       prefix = String(prefix).replace(/^\+/, '');
       text = prefix ? '+' + prefix + code : code;
     }
@@ -1794,7 +1740,6 @@
     });
   }
 
-  // ✨ حظر الرقم (بان)
   async function banCurrentNumber() {
     if (smsCodeReceived) return;
     if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
@@ -1802,22 +1747,23 @@
     if (!CURRENT_ORDER?.id) return;
     try {
       const response = await fetch(`/api/v1/orders/${encodeURIComponent(CURRENT_ORDER.id)}/ban`, { method:'POST' });
-      if (!response.ok) { showAlert('تعذّر حظر الرقم من الخادم', 'error'); return; }
-    } catch(e) { showAlert('فشل الاتصال أثناء حظر الرقم', 'error'); return; }
-
-    document.getElementById('smsActionButtons').classList.add('hidden');
-    document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
-    document.getElementById('smsCompletedState').classList.remove('hidden');
-    document.getElementById('smsCompletedState').innerHTML = `
-      <div class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-bold">
-        🚫 الرقم محظور — العداد متوقف
-      </div>
-    `;
-    try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
-    showAlert('🚫 الرقم محظور', 'info');
+      const data = await response.json();
+      if (!response.ok) { showAlert(data.detail || 'تعذّر حظر الرقم من الخادم', 'error'); return; }
+      const banLabel = data.label || 'الرقم محظور';
+      document.getElementById('smsWaitingState').classList.add('hidden');
+      document.getElementById('smsActionButtons').classList.add('hidden');
+      document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+      document.getElementById('smsCompletedState').classList.remove('hidden');
+      document.getElementById('smsCompletedState').innerHTML = `
+        <div class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200 rounded-xl px-4 py-3 text-sm font-bold">
+          🚫 ${banLabel}
+        </div>
+      `;
+      try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
+      showAlert(`🚫 ${banLabel}`, 'info');
+    } catch(e) { showAlert('فشل الاتصال أثناء حظر الرقم', 'error'); }
   }
 
-  // ✨ إلغاء الرقم
   async function cancelCurrentNumber() {
     if (smsCodeReceived) return;
     if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
@@ -1825,44 +1771,53 @@
     if (!CURRENT_ORDER?.id) return;
     try {
       const response = await fetch(`/api/v1/orders/${encodeURIComponent(CURRENT_ORDER.id)}/cancel`, { method:'POST' });
-      if (!response.ok) { showAlert('تعذّر إلغاء الرقم من الخادم', 'error'); return; }
-    } catch(e) { showAlert('فشل الاتصال أثناء إلغاء الرقم', 'error'); return; }
-
-    document.getElementById('smsActionButtons').classList.add('hidden');
-    document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
-    document.getElementById('smsCompletedState').classList.remove('hidden');
-    document.getElementById('smsCompletedState').innerHTML = `
-      <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 rounded-xl px-4 py-3 text-sm font-bold">
-        ❌ تم إلغاء الرقم — العداد متوقف
-      </div>
-      <p class="text-[11px] text-slate-400 mt-2">سيتم استرجاع المبلغ</p>
-    `;
-    try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
-    showAlert('❌ تم إلغاء الرقم', 'info');
+      const data = await response.json();
+      if (!response.ok) { showAlert(data.detail || 'تعذّر إلغاء الرقم من الخادم', 'error'); return; }
+      document.getElementById('smsWaitingState').classList.add('hidden');
+      document.getElementById('smsActionButtons').classList.add('hidden');
+      document.getElementById('smsChangeNumberBtn').classList.remove('hidden');
+      document.getElementById('smsCompletedState').classList.remove('hidden');
+      document.getElementById('smsCompletedState').innerHTML = `
+        <div class="inline-flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 rounded-xl px-4 py-3 text-sm font-bold">
+          ❌ تم إلغاء الرقم — العداد متوقف
+        </div>
+      `;
+      try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
+      showAlert('❌ تم إلغاء الرقم', 'info');
+    } catch(e) { showAlert('فشل الاتصال أثناء إلغاء الرقم', 'error'); }
   }
 
-  // Cancel the old reservation server-side before allowing a fresh attempt.
   async function changeCurrentNumber() {
-    if (!CURRENT_ORDER?.id || smsCodeReceived) return;
-    if (!window.confirm('استبدال الرقم يتطلب إلغاء الحجز الحالي لدى المورد. هل تريد المتابعة؟')) return;
+    if (smsCodeReceived) return;
+    const countrySlug = selectedCountry?.slug || CURRENT_ORDER?.country_slug || CURRENT_ORDER?.country_code;
+    const serviceId = selectedService?.id || CURRENT_ORDER?.service_id;
+    const voucherCode = verifiedVoucher?.code || CURRENT_ORDER?.voucher_code || CURRENT_ORDER?.paid_by_voucher || (document.getElementById('entryVoucherCode')?.value || '').trim().toUpperCase();
+
+    if (!countrySlug || !serviceId) {
+      showAlert('اختر الدولة والخدمة أولاً', 'error');
+      return;
+    }
+
+    showAlert('⏳ جارٍ طلب رقم جديد من نفس الدولة والخدمة...', 'info');
     try {
-      const r = await fetch(`/api/v1/orders/${encodeURIComponent(CURRENT_ORDER.id)}/cancel`, { method: 'POST' });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || 'تعذّر إلغاء الحجز');
-      try { sessionStorage.removeItem('ramzon_active_order'); } catch (_) {}
-      closeModal('smsCodeModal');
-      closeModal('purchaseResultModal');
-      CURRENT_ORDER = null;
-      verifiedVoucher = null;
-      const checkout = document.getElementById('confirm-step');
-      if (checkout) checkout.scrollIntoView({behavior:'smooth', block:'center'});
-      showAlert('تم إلغاء الحجز. تحقّق من الكود مجددًا ثم اختر رقمًا آخر.', 'success');
+      const body = { country: countrySlug, service: serviceId };
+      if (voucherCode) body.voucher_code = voucherCode;
+      const r = await fetch('/api/v1/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'فشل حجز رقم جديد');
+      CURRENT_ORDER = { ...d, voucher_code: d.paid_by_voucher || voucherCode };
+      try { sessionStorage.setItem('ramzon_active_order', JSON.stringify(CURRENT_ORDER)); } catch (_) {}
+      openSmsModal(CURRENT_ORDER.phone || '—');
+      showAlert('✅ تم حجز رقم جديد', 'success');
     } catch (error) {
-      showAlert('لا يمكن استبدال الرقم حتى يؤكد المورد إلغاء الحجز: ' + error.message, 'error');
+      showAlert('❌ ' + (error.message || 'تعذّر استبدال الرقم'), 'error');
     }
   }
 
-  // تنظيف عند إغلاق النافذة
   function cleanupSmsModal() {
     if (smsTimerInterval) { clearInterval(smsTimerInterval); smsTimerInterval = null; }
     if (smsPollingInterval) { clearInterval(smsPollingInterval); smsPollingInterval = null; }
@@ -1885,8 +1840,6 @@
     }
   }
 
-  // Flag images (Windows often displays flag emoji as two-letter country codes).
-  // Use small real flag images, keeping the original text as fallback.
   function installCountryFlag(slot, code, fallbackText, popular = false) {
     const candidate = String(code || '').trim().toLowerCase();
     const fallback = String(fallbackText || '').trim();
@@ -1917,7 +1870,6 @@
     });
   }
 
-  // Init
   async function restoreActiveOrderAfterRefresh() {
     let pending = null;
     try { pending = JSON.parse(sessionStorage.getItem('ramzon_active_order') || 'null'); } catch (_) {}
