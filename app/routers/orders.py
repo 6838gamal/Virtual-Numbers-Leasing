@@ -31,7 +31,7 @@ router = APIRouter()
 
 # الحالات التي تُعتبر "مغلقة" — لا يجوز إلغاؤها أو إنهاؤها مرة أخرى
 # 🔒 إصلاح: ثوابت مركزية لمنع الاسترداد المزدوج
-CLOSED_STATUSES = frozenset({"CANCELED", "CANCELLED", "FINISHED", "REFUNDED"})
+CLOSED_STATUSES = frozenset({"CANCELED", "CANCELLED", "FINISHED", "REFUNDED", "BANNED"})
 
 
 def _next_id(items: list[dict]) -> int:
@@ -61,8 +61,6 @@ def _ensure_order_open(order: dict) -> None:
             400,
             f"الطلب مغلق بالفعل (الحالة: {order['status']}) — لا يمكن تنفيذ العملية",
         )
-
-
 
 
 def _record_voucher_status(voucher: dict, status: str) -> None:
@@ -530,6 +528,12 @@ async def cancel_order(order_id: int, request: Request):
     if not order or not order.get("sim5_id"):
         raise HTTPException(404, "الطلب غير موجود")
 
+    # إذا كان الطلب ملغىً مسبقاً، نُحرّر الكود بهدوء بدل رمي خطأ يمنع الاستبدال
+    if order.get("status") in {"CANCELED", "CANCELLED"}:
+        _release_voucher_after_supplier_cancel(order)
+        persist_now()
+        return {"ok": True, "status": order["status"], "refund": 0.0, "already_canceled": True}
+
     # 🔒 إصلاح حرج: منع الاسترداد المزدوج
     # الكود القديم كان يسترد المبلغ في كل استدعاء، مما يسمح باستنزاف الرصيد
     _ensure_order_open(order)
@@ -593,6 +597,13 @@ async def ban_order(order_id: int, request: Request):
     order = _find_customer_order(customer["id"], order_id)
     if not order or not order.get("sim5_id"):
         raise HTTPException(404, "الطلب غير موجود")
+    if order.get("status") == "BANNED":
+        return {
+            "ok": True,
+            "status": "BANNED",
+            "label": "الرقم محظور",
+            "note": "الرقم محظور — يمكنك طلب رقم آخر من نفس الدولة والخدمة",
+        }
     _ensure_order_open(order)
     if _has_sms(order):
         raise HTTPException(409, "وصلت رسالة SMS بالفعل")
@@ -601,5 +612,15 @@ async def ban_order(order_id: int, request: Request):
     except Sim5Error as exc:
         raise HTTPException(exc.status or 503, exc.message)
     order["status"] = data.get("status", "BANNED")
+    if order.get("paid_by_voucher"):
+        _release_voucher_after_supplier_cancel(order)
+    for n in STORE["numbers"]:
+        if n.get("sim5_id") == order["sim5_id"]:
+            n["status"] = "banned"
     persist_now()
-    return {"ok": True, "status": order["status"], "note": "الحظر لا يعني استرداد قيمة الكود"}
+    return {
+        "ok": True,
+        "status": order["status"],
+        "label": "الرقم محظور",
+        "note": "الرقم محظور — يمكنك طلب رقم آخر من نفس الدولة والخدمة",
+    }
